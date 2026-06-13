@@ -1,0 +1,553 @@
+html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Школьные закупки — отчёт</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f0f4f8;
+            margin: 0;
+            padding: 16px;
+            color: #0f172a;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        /* карточки */
+        .card {
+            background: white;
+            border-radius: 28px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: 0.2s;
+        }
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            margin: 0 0 6px 0;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+        .sub {
+            color: #475569;
+            border-left: 4px solid #3b82f6;
+            padding-left: 14px;
+            margin: 8px 0 16px 0;
+            font-size: 0.9rem;
+        }
+        .total-box {
+            background: #eef2ff;
+            padding: 12px 20px;
+            border-radius: 40px;
+            display: inline-block;
+            font-weight: 600;
+            font-size: 1.3rem;
+        }
+        .flex-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            margin: 16px 0;
+        }
+        button, .btn-like {
+            background: #3b82f6;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 60px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.1s;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        button:active {
+            transform: scale(0.96);
+        }
+        .btn-outline {
+            background: white;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+        }
+        .btn-danger {
+            background: #ef4444;
+        }
+        .btn-warning {
+            background: #f59e0b;
+        }
+        input, select {
+            padding: 10px 14px;
+            border-radius: 60px;
+            border: 1px solid #cbd5e1;
+            font-size: 0.95rem;
+            background: white;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+        th, td {
+            text-align: left;
+            padding: 12px 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        th {
+            background: #f8fafc;
+            font-weight: 600;
+        }
+        .actions-cell {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .small-btn {
+            padding: 6px 12px;
+            font-size: 0.75rem;
+        }
+        .filter-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: flex-end;
+            margin-bottom: 20px;
+        }
+        .filter-group {
+            flex: 1;
+            min-width: 150px;
+        }
+        label {
+            font-size: 0.75rem;
+            color: #475569;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .empty-row {
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+        }
+        .role-badge {
+            background: #e2e8f0;
+            border-radius: 40px;
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .role-badge.admin {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        @media (max-width: 700px) {
+            th, td { padding: 8px 6px; font-size: 0.85rem; }
+            .actions-cell { flex-direction: column; gap: 4px; }
+            .small-btn { padding: 4px 8px; }
+        }
+        .modal {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 32px;
+            padding: 24px;
+            max-width: 400px;
+            width: 90%;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <h1>
+            🏫 Школьные закупки
+            <span id="roleSpan" class="role-badge">👁️ Режим просмотра</span>
+        </h1>
+        <div class="sub">Учёт товаров, цен и дат</div>
+
+        <div class="flex-row" style="justify-content: space-between;">
+            <div>
+                <span class="total-box">💰 Общая сумма: <span id="totalSum">0</span> ₽</span>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button id="authBtn" class="btn-outline">🔑 Войти как завхоз</button>
+                <button id="logoutBtn" class="btn-outline hidden">🚪 Завершить сеанс</button>
+                <button id="exportDataBtn" class="btn-outline">📤 Экспорт</button>
+                <button id="importDataBtn" class="btn-outline">📥 Импорт</button>
+                <input type="file" id="importFileInput" accept=".json" style="display: none;">
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="filter-area">
+            <div class="filter-group">
+                <label>🔍 Поиск по названию</label>
+                <input type="text" id="searchInput" placeholder="Например: мел, доска...">
+            </div>
+            <div class="filter-group">
+                <label>📅 Дата от</label>
+                <input type="date" id="dateFrom">
+            </div>
+            <div class="filter-group">
+                <label>📅 Дата до</label>
+                <input type="date" id="dateTo">
+            </div>
+            <button id="clearFiltersBtn" class="btn-outline" style="align-self: flex-end;">Сбросить</button>
+        </div>
+
+        <!-- Форма добавления (только для завхоза) -->
+        <div id="addFormPanel" class="hidden" style="background: #f1f5f9; border-radius: 28px; padding: 16px; margin-bottom: 24px;">
+            <h3 style="margin: 0 0 12px 0;">➕ Новая закупка</h3>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+                <input type="text" id="newItemName" placeholder="Что купили? (напр. Мел)" style="flex:2;">
+                <input type="number" id="newItemPrice" placeholder="Цена, ₽" style="flex:1;">
+                <input type="date" id="newItemDate" style="flex:1;">
+                <button id="addBtn" style="background:#10b981;">Добавить</button>
+            </div>
+        </div>
+
+        <!-- Таблица закупок -->
+        <div style="overflow-x: auto;">
+            <table id="purchasesTable">
+                <thead>
+                    <tr><th>Название</th><th>Цена (₽)</th><th>Дата</th><th style="width:110px">Действия</th></tr>
+                </thead>
+                <tbody id="tableBody">
+                    <tr class="empty-row"><td colspan="4">Загрузка данных...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- Данные ---
+    let purchases = [];        // { id, name, price, date }
+    let isAdmin = false;       // режим завхоза
+    let adminPassword = "zavhoz";  // пароль по умолчанию (может быть изменён)
+    
+    // DOM элементы
+    const roleSpan = document.getElementById("roleSpan");
+    const authBtn = document.getElementById("authBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const addFormPanel = document.getElementById("addFormPanel");
+    const tableBody = document.getElementById("tableBody");
+    const totalSpan = document.getElementById("totalSum");
+    const searchInput = document.getElementById("searchInput");
+    const dateFrom = document.getElementById("dateFrom");
+    const dateTo = document.getElementById("dateTo");
+    const clearFiltersBtn = document.getElementById("clearFiltersBtn");
+    const exportDataBtn = document.getElementById("exportDataBtn");
+    const importDataBtn = document.getElementById("importDataBtn");
+    const importFileInput = document.getElementById("importFileInput");
+    const addBtn = document.getElementById("addBtn");
+    const newItemName = document.getElementById("newItemName");
+    const newItemPrice = document.getElementById("newItemPrice");
+    const newItemDate = document.getElementById("newItemDate");
+
+    // --- Сохранение и загрузка из localStorage ---
+    function saveToLocalStorage() {
+        localStorage.setItem("school_purchases", JSON.stringify(purchases));
+        localStorage.setItem("school_admin_password", adminPassword);
+    }
+
+    function loadFromLocalStorage() {
+        const saved = localStorage.getItem("school_purchases");
+        if (saved) purchases = JSON.parse(saved);
+        const savedPass = localStorage.getItem("school_admin_password");
+        if (savedPass) adminPassword = savedPass;
+        
+        if (purchases.length === 0) {
+            // демо-данные
+            purchases = [
+                { id: Date.now()+1, name: "Мел для доски", price: 450, date: "2025-02-10" },
+                { id: Date.now()+2, name: "Краска акриловая", price: 1250, date: "2025-02-15" },
+                { id: Date.now()+3, name: "Тетради 48л (20шт)", price: 890, date: "2025-02-20" },
+            ];
+            saveToLocalStorage();
+        }
+    }
+
+    // --- Рендер таблицы с фильтрами ---
+    function renderPurchases() {
+        let filtered = [...purchases];
+        const search = searchInput.value.trim().toLowerCase();
+        const fromDate = dateFrom.value;
+        const toDate = dateTo.value;
+
+        if (search) {
+            filtered = filtered.filter(p => p.name.toLowerCase().includes(search));
+        }
+        if (fromDate) {
+            filtered = filtered.filter(p => p.date >= fromDate);
+        }
+        if (toDate) {
+            filtered = filtered.filter(p => p.date <= toDate);
+        }
+
+        // сортировка по дате (новые сверху)
+        filtered.sort((a,b) => new Date(b.date) - new Date(a.date));
+
+        if (filtered.length === 0) {
+            tableBody.innerHTML = '<tr class="empty-row"><td colspan="4">📭 Нет закупок. Добавьте первую.</td></tr>';
+            totalSpan.innerText = "0";
+            return;
+        }
+
+        let total = 0;
+        let html = "";
+        for (let p of filtered) {
+            total += p.price;
+            html += `<tr>
+                        <td><strong>${escapeHtml(p.name)}</strong></td>
+                        <td>${p.price.toLocaleString()} ₽</td>
+                        <td>${p.date}</td>
+                        <td class="actions-cell">
+                            ${isAdmin ? `<button class="small-btn btn-outline edit-item" data-id="${p.id}">✏️</button>
+                                         <button class="small-btn btn-danger delete-item" data-id="${p.id}">🗑️</button>` : '—'}
+                        </td>
+                     </tr>`;
+        }
+        tableBody.innerHTML = html;
+        totalSpan.innerText = total.toLocaleString();
+
+        // если админ, навесить обработчики на кнопки редактирования/удаления
+        if (isAdmin) {
+            document.querySelectorAll('.edit-item').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = parseInt(btn.dataset.id);
+                    editPurchase(id);
+                });
+            });
+            document.querySelectorAll('.delete-item').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = parseInt(btn.dataset.id);
+                    deletePurchase(id);
+                });
+            });
+        }
+    }
+
+    // --- Добавление ---
+    function addPurchase() {
+        let name = newItemName.value.trim();
+        let price = parseFloat(newItemPrice.value);
+        let date = newItemDate.value;
+        if (!name) { alert("Введите название товара"); return; }
+        if (isNaN(price) || price <= 0) { alert("Введите корректную цену"); return; }
+        if (!date) { alert("Выберите дату"); return; }
+        const newId = Date.now();
+        purchases.push({ id: newId, name: name, price: price, date: date });
+        saveToLocalStorage();
+        renderPurchases();
+        // очистить форму
+        newItemName.value = "";
+        newItemPrice.value = "";
+        newItemDate.value = "";
+    }
+
+    // --- Редактирование ---
+    function editPurchase(id) {
+        const purchase = purchases.find(p => p.id === id);
+        if (!purchase) return;
+        const newName = prompt("Новое название:", purchase.name);
+        if (newName !== null && newName.trim() !== "") purchase.name = newName.trim();
+        const newPrice = prompt("Новая цена (₽):", purchase.price);
+        if (newPrice !== null && !isNaN(parseFloat(newPrice)) && parseFloat(newPrice) > 0) purchase.price = parseFloat(newPrice);
+        const newDate = prompt("Новая дата (ГГГГ-ММ-ДД):", purchase.date);
+        if (newDate !== null && newDate.match(/^\d{4}-\d{2}-\d{2}$/)) purchase.date = newDate;
+        saveToLocalStorage();
+        renderPurchases();
+    }
+
+    // --- Удаление ---
+    function deletePurchase(id) {
+        if (confirm("Удалить эту закупку?")) {
+            purchases = purchases.filter(p => p.id !== id);
+            saveToLocalStorage();
+            renderPurchases();
+        }
+    }
+
+    // --- Вход завхоза (пароль) ---
+    function showPasswordModal() {
+        const modalDiv = document.createElement('div');
+        modalDiv.className = 'modal';
+        modalDiv.innerHTML = `
+            <div class="modal-content">
+                <h3>🔐 Доступ завхоза</h3>
+                <p>Введите пароль для редактирования:</p>
+                <input type="password" id="adminPassInput" placeholder="Пароль" style="width:100%; margin-bottom:16px;">
+                <div style="display:flex; gap:12px; justify-content:flex-end;">
+                    <button id="cancelPassBtn" class="btn-outline">Отмена</button>
+                    <button id="submitPassBtn" style="background:#3b82f6;">Войти</button>
+                </div>
+                <button id="changePassLink" style="background:none; border:none; color:#3b82f6; margin-top:16px; font-size:0.8rem;">✏️ Сменить пароль</button>
+            </div>
+        `;
+        document.body.appendChild(modalDiv);
+        
+        const input = modalDiv.querySelector('#adminPassInput');
+        const submitBtn = modalDiv.querySelector('#submitPassBtn');
+        const cancelBtn = modalDiv.querySelector('#cancelPassBtn');
+        const changeLink = modalDiv.querySelector('#changePassLink');
+
+        const closeModal = () => modalDiv.remove();
+
+        submitBtn.onclick = () => {
+            if (input.value === adminPassword) {
+                isAdmin = true;
+                updateAdminUI();
+                closeModal();
+                renderPurchases();  // перерисовать с кнопками действий
+            } else {
+                alert("Неверный пароль!");
+                input.value = "";
+            }
+        };
+        cancelBtn.onclick = closeModal;
+        changeLink.onclick = () => {
+            const newPass = prompt("Введите НОВЫЙ пароль для завхоза:", "");
+            if (newPass && newPass.trim() !== "") {
+                adminPassword = newPass.trim();
+                saveToLocalStorage();
+                alert("Пароль успешно изменён!");
+            }
+            closeModal();
+        };
+    }
+
+    function updateAdminUI() {
+        if (isAdmin) {
+            roleSpan.innerHTML = "🔧 Режим завхоза (редактирование)";
+            roleSpan.classList.add("admin");
+            addFormPanel.classList.remove("hidden");
+            authBtn.classList.add("hidden");
+            logoutBtn.classList.remove("hidden");
+        } else {
+            roleSpan.innerHTML = "👁️ Режим просмотра (только чтение)";
+            roleSpan.classList.remove("admin");
+            addFormPanel.classList.add("hidden");
+            authBtn.classList.remove("hidden");
+            logoutBtn.classList.add("hidden");
+        }
+        renderPurchases();
+    }
+
+    function logout() {
+        isAdmin = false;
+        updateAdminUI();
+    }
+
+    // --- Экспорт/Импорт ---
+    function exportData() {
+        const exportObj = {
+            version: "1.0",
+            purchases: purchases,
+            exportDate: new Date().toISOString()
+        };
+        const dataStr = JSON.stringify(exportObj, null, 2);
+        const blob = new Blob([dataStr], {type: "application/json"});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `school_zakupki_${new Date().toISOString().slice(0,19)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    function importData(file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const imported = JSON.parse(e.target.result);
+                if (imported.purchases && Array.isArray(imported.purchases)) {
+                    purchases = imported.purchases;
+                    saveToLocalStorage();
+                    renderPurchases();
+                    alert("Импорт успешен!");
+                } else {
+                    alert("Неверный формат файла. Нужен JSON из этого приложения.");
+                }
+            } catch(err) {
+                alert("Ошибка чтения файла: " + err.message);
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    // --- Фильтры + сброс ---
+    function refreshFilters() {
+        renderPurchases();
+    }
+    function clearFilters() {
+        searchInput.value = "";
+        dateFrom.value = "";
+        dateTo.value = "";
+        renderPurchases();
+    }
+
+    // helper
+    function escapeHtml(str) {
+        if (!str) return "";
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // --- Инициализация и события ---
+    function init() {
+        loadFromLocalStorage();
+        updateAdminUI();  // isAdmin = false изначально
+        renderPurchases();
+
+        authBtn.onclick = showPasswordModal;
+        logoutBtn.onclick = logout;
+        addBtn.onclick = () => { if(isAdmin) addPurchase(); else alert("Нет прав. Войдите как завхоз."); };
+        exportDataBtn.onclick = exportData;
+        importDataBtn.onclick = () => importFileInput.click();
+        importFileInput.onchange = (e) => {
+            if(e.target.files && e.target.files[0]) {
+                importData(e.target.files[0]);
+                importFileInput.value = "";
+            }
+        };
+        searchInput.oninput = refreshFilters;
+        dateFrom.onchange = refreshFilters;
+        dateTo.onchange = refreshFilters;
+        clearFiltersBtn.onclick = clearFilters;
+    }
+
+    init();
+</script>
+</body>
+</html>
